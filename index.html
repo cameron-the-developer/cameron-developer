@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cameron Smith — Web Design Dubai</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --white: #ffffff; --off-white: #fafaf8; --light: #f2f1ee;
+    --stone: #e8e6e1; --mid: #b0aca4; --dark: #1a1814;
+    --accent: #c8a96e; --accent-light: #e8d5b0;
+    --text: #2d2a25; --text-light: #7a756d;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--text); overflow-x: hidden; cursor: none; }
+
+  /* CURSOR */
+  .cursor { position: fixed; width: 8px; height: 8px; background: var(--dark); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .3s,height .3s,background .3s; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(26,24,20,.3); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all .15s ease; }
+  body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 16px; height: 16px; background: var(--accent); }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 54px; height: 54px; border-color: var(--accent); }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 28px 60px; transition: background .4s,padding .4s; }
+  nav.scrolled { background: rgba(255,255,255,.93); backdrop-filter: blur(20px); padding: 18px 60px; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+  .nav-logo { font-family: 'Cormorant Garamond',serif; font-size: 22px; font-weight: 300; letter-spacing: .06em; color: var(--dark); text-decoration: none; opacity: 0; animation: fadeDown .8s .2s ease forwards; }
+  .nav-links { display: flex; gap: 40px; list-style: none; opacity: 0; animation: fadeDown .8s .4s ease forwards; }
+  .nav-links a { font-size: 13px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--text); text-decoration: none; position: relative; transition: color .3s; }
+  .nav-links a::after { content:''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width .35s; }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta { opacity: 0; animation: fadeDown .8s .5s ease forwards; }
+  .nav-cta a { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--white); background: var(--dark); text-decoration: none; padding: 10px 24px; border: 1px solid var(--dark); transition: all .3s; }
+  .nav-cta a:hover { background: transparent; color: var(--dark); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 120px 60px 80px; position: relative; overflow: hidden; }
+  .hero-bg-line { position: absolute; top: 0; right: 15%; width: 1px; height: 100%; background: linear-gradient(to bottom,transparent,var(--stone) 30%,var(--stone) 70%,transparent); opacity: 0; animation: fadeIn 1.2s 1s ease forwards; }
+  .hero-bg-line2 { position: absolute; top: 0; right: 35%; width: 1px; height: 100%; background: linear-gradient(to bottom,transparent,var(--stone) 40%,var(--stone) 60%,transparent); opacity: 0; animation: fadeIn 1.2s 1.1s ease forwards; }
+  .float-ring { position: absolute; border: 1px solid rgba(200,169,110,.13); border-radius: 50%; pointer-events: none; animation: floatRing 8s ease-in-out infinite; }
+  .float-ring:nth-child(1) { width: 400px; height: 400px; top: 10%; right: -100px; }
+  .float-ring:nth-child(2) { width: 600px; height: 600px; top: 5%; right: -200px; animation-delay: 1s; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-light); margin-bottom: 36px; opacity: 0; animation: fadeUp .8s .6s ease forwards; }
+  .hero-badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  .hero-title { font-family: 'Cormorant Garamond',serif; font-size: clamp(64px,9vw,130px); font-weight: 300; line-height: .92; letter-spacing: -.02em; color: var(--dark); margin-bottom: 40px; max-width: 800px; }
+  .hero-title .line { display: block; overflow: hidden; }
+  .hero-title .line span { display: block; transform: translateY(110%); animation: slideUp 1s ease forwards; }
+  .hero-title .line:nth-child(1) span { animation-delay: .5s; }
+  .hero-title .line:nth-child(2) span { animation-delay: .65s; }
+  .hero-title .line:nth-child(3) span { animation-delay: .8s; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-sub { font-size: 16px; font-weight: 300; line-height: 1.7; color: var(--text-light); max-width: 380px; margin-bottom: 56px; opacity: 0; animation: fadeUp .8s 1.1s ease forwards; }
+  .hero-actions { display: flex; align-items: center; gap: 32px; opacity: 0; animation: fadeUp .8s 1.2s ease forwards; }
+  .btn-primary { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--white); background: var(--dark); text-decoration: none; padding: 16px 40px; border: 1px solid var(--dark); transition: all .35s; position: relative; overflow: hidden; }
+  .btn-primary::before { content:''; position: absolute; inset: 0; background: var(--accent); transform: translateX(-101%); transition: transform .35s; z-index: 0; }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-ghost { font-size: 12px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; transition: gap .3s,color .3s; }
+  .btn-ghost:hover { gap: 18px; color: var(--accent); }
+  .hero-stat-row { position: absolute; bottom: 60px; right: 60px; display: flex; gap: 60px; opacity: 0; animation: fadeUp .8s 1.4s ease forwards; }
+  .hero-stat { text-align: right; }
+  .hero-stat-num { font-family: 'Cormorant Garamond',serif; font-size: 42px; font-weight: 300; color: var(--dark); line-height: 1; }
+  .hero-stat-label { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--text-light); margin-top: 4px; }
+  .hero-scroll { position: absolute; bottom: 68px; left: 60px; display: flex; align-items: center; gap: 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-light); opacity: 0; animation: fadeUp .8s 1.5s ease forwards; }
+  .scroll-line { width: 48px; height: 1px; background: var(--mid); position: relative; overflow: hidden; }
+  .scroll-line::after { content:''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--accent); animation: scrollAnim 2s 2s infinite ease; }
+
+  /* MARQUEE */
+  .marquee-wrap { background: var(--dark); padding: 20px 0; overflow: hidden; }
+  .marquee-track { display: flex; animation: marquee 18s linear infinite; white-space: nowrap; }
+  .marquee-item { display: inline-flex; align-items: center; gap: 28px; padding: 0 28px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--mid); font-weight: 300; }
+  .marquee-dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+
+  /* COMMONS */
+  .section { padding: 120px 60px; }
+  .section-label { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+  .section-label::before { content:''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title { font-family: 'Cormorant Garamond',serif; font-size: clamp(40px,5vw,68px); font-weight: 300; line-height: 1.1; letter-spacing: -.01em; color: var(--dark); max-width: 600px; margin-bottom: 80px; }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  /* SERVICES */
+  .services-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; background: var(--stone); }
+  .service-card { background: var(--white); padding: 52px 44px; position: relative; overflow: hidden; transition: background .4s; cursor: none; }
+  .service-card::before { content:''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .4s; }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { background: var(--off-white); }
+  .service-num { font-family: 'Cormorant Garamond',serif; font-size: 13px; color: var(--mid); margin-bottom: 32px; letter-spacing: .08em; }
+  .service-icon { width: 44px; height: 44px; margin-bottom: 28px; color: var(--dark); }
+  .service-title { font-family: 'Cormorant Garamond',serif; font-size: 28px; font-weight: 400; color: var(--dark); margin-bottom: 16px; }
+  .service-desc { font-size: 14px; line-height: 1.75; color: var(--text-light); font-weight: 300; }
+
+  /* PRICING */
+  .pricing-section { background: var(--dark); padding: 120px 60px; position: relative; overflow: hidden; }
+  .pricing-bg-text { position: absolute; font-family: 'Cormorant Garamond',serif; font-size: 260px; font-weight: 300; color: rgba(255,255,255,.025); top: 50%; left: 50%; transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none; }
+  .pricing-section .section-label { color: var(--accent); justify-content: center; }
+  .pricing-section .section-title { color: var(--white); text-align: center; max-width: 100%; margin: 0 auto 64px; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+  .pricing-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 52px 40px; text-align: center; position: relative; transition: background .35s,border-color .35s,transform .35s; }
+  .pricing-card:hover { background: rgba(255,255,255,.07); border-color: rgba(200,169,110,.3); transform: translateY(-6px); }
+  .pricing-card.featured { background: rgba(200,169,110,.1); border-color: var(--accent); transform: scale(1.04); z-index: 2; }
+  .pricing-card.featured:hover { transform: scale(1.04) translateY(-6px); }
+  .pricing-badge { display: inline-block; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--dark); background: var(--accent); padding: 5px 14px; margin-bottom: 28px; }
+  .pricing-card:not(.featured) .pricing-badge { visibility: hidden; height: 28px; margin-bottom: 28px; }
+  .pricing-plan { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mid); margin-bottom: 20px; }
+  .price-tag { font-family: 'Cormorant Garamond',serif; font-size: 80px; font-weight: 300; color: var(--white); line-height: 1; letter-spacing: -.03em; }
+  .price-currency { font-size: 32px; color: var(--accent); vertical-align: super; margin-right: 2px; }
+  .price-unit { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mid); margin-top: 6px; margin-bottom: 32px; }
+  .price-divider { width: 40px; height: 1px; background: rgba(255,255,255,.1); margin: 0 auto 32px; }
+  .pricing-features { list-style: none; margin-bottom: 44px; text-align: left; }
+  .pricing-features li { font-size: 13px; font-weight: 300; color: rgba(255,255,255,.6); padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.05); display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+  .pricing-features li::before { content:''; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+  .btn-pricing { display: block; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--dark); background: var(--accent); text-decoration: none; padding: 16px 36px; border: 1px solid var(--accent); transition: all .35s; width: 100%; text-align: center; }
+  .btn-pricing:hover { background: transparent; color: var(--accent); }
+  .pricing-note { font-size: 12px; color: rgba(255,255,255,.2); margin-top: 52px; text-align: center; letter-spacing: .05em; position: relative; z-index: 1; }
+
+  /* PROCESS */
+  .process-section { background: var(--off-white); padding: 120px 60px; }
+  .process-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; margin-top: 80px; position: relative; }
+  .process-steps::before { content:''; position: absolute; top: 28px; left: 10%; right: 10%; height: 1px; background: linear-gradient(to right,transparent,var(--stone),var(--stone),transparent); }
+  .process-step { padding: 0 32px; text-align: center; }
+  .step-num { width: 56px; height: 56px; border: 1px solid var(--stone); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond',serif; font-size: 20px; color: var(--dark); margin: 0 auto 32px; background: var(--white); position: relative; z-index: 1; transition: all .35s; }
+  .process-step:hover .step-num { background: var(--accent); border-color: var(--accent); color: var(--white); transform: scale(1.1); }
+  .step-title { font-family: 'Cormorant Garamond',serif; font-size: 22px; color: var(--dark); margin-bottom: 12px; }
+  .step-desc { font-size: 13px; line-height: 1.7; color: var(--text-light); font-weight: 300; }
+
+  /* WHY */
+  .why-section { padding: 120px 60px; }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+  .why-text { font-size: 15px; line-height: 1.8; color: var(--text-light); font-weight: 300; margin-bottom: 48px; }
+  .why-highlights { display: flex; flex-direction: column; }
+  .highlight-item { padding: 22px 0; border-bottom: 1px solid var(--light); display: flex; gap: 20px; }
+  .highlight-item:first-child { border-top: 1px solid var(--light); }
+  .highlight-num { font-family: 'Cormorant Garamond',serif; font-size: 13px; color: var(--accent); flex-shrink: 0; padding-top: 2px; }
+  .highlight-text strong { font-size: 15px; font-weight: 500; color: var(--dark); display: block; margin-bottom: 4px; }
+  .highlight-text p { font-size: 13px; color: var(--text-light); line-height: 1.65; font-weight: 300; }
+  .why-visual { position: relative; height: 500px; }
+  .why-card-main { position: absolute; top: 0; left: 0; right: 60px; bottom: 60px; background: var(--dark); display: flex; align-items: flex-end; padding: 44px; }
+  .why-card-main-num { font-family: 'Cormorant Garamond',serif; font-size: 60px; font-weight: 300; line-height: 1; color: var(--accent); }
+  .why-card-main-text { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-top: 8px; }
+  .why-card-accent { position: absolute; bottom: 0; right: 0; width: 200px; height: 200px; background: var(--accent-light); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; text-align: center; padding: 28px; }
+  .why-card-accent-text { font-family: 'Cormorant Garamond',serif; font-size: 18px; color: var(--dark); line-height: 1.4; }
+
+  /* CONTACT */
+  .contact-section { background: var(--off-white); padding: 120px 60px; }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: start; }
+  .form-group { margin-bottom: 28px; }
+  .form-group label { display: block; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--text-light); margin-bottom: 10px; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--stone); padding: 12px 0; font-size: 15px; font-family: 'DM Sans',sans-serif; font-weight: 300; color: var(--dark); outline: none; transition: border-color .3s; appearance: none; -webkit-appearance: none; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group textarea { resize: none; height: 100px; }
+  .form-submit { font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--white); background: var(--dark); border: 1px solid var(--dark); padding: 18px 48px; cursor: none; transition: all .35s; position: relative; overflow: hidden; width: 100%; }
+  .form-submit::before { content:''; position: absolute; inset: 0; background: var(--accent); transform: translateX(-101%); transition: transform .35s; }
+  .form-submit:hover:not(:disabled)::before { transform: translateX(0); }
+  .form-submit span { position: relative; z-index: 1; }
+  .form-submit:disabled { opacity: .65; }
+  .form-error { background: #fff0f0; border-left: 3px solid #e05; color: #c00; font-size: 13px; padding: 12px 16px; margin-bottom: 24px; display: none; line-height: 1.5; }
+  .contact-detail { margin-bottom: 52px; }
+  .contact-item { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 28px; }
+  .contact-item:last-child { margin-bottom: 0; }
+  .contact-item-icon { width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--stone); display: flex; align-items: center; justify-content: center; }
+  .contact-item-icon svg { width: 16px; height: 16px; }
+  .contact-item-label { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--mid); margin-bottom: 4px; }
+  .contact-item-value { font-size: 15px; color: var(--dark); text-decoration: none; transition: color .3s; }
+  .contact-item-value:hover { color: var(--accent); }
+  .location-badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--white); border: 1px solid var(--stone); font-size: 12px; letter-spacing: .08em; color: var(--text-light); }
+  .location-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  .form-success { display: none; text-align: center; padding: 60px 20px; }
+  .form-success-icon { font-size: 56px; color: var(--accent); margin-bottom: 20px; }
+  .form-success h3 { font-family: 'Cormorant Garamond',serif; font-size: 36px; font-weight: 300; color: var(--dark); margin-bottom: 12px; }
+  .form-success p { font-size: 14px; color: var(--text-light); line-height: 1.7; font-weight: 300; }
+  .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 8px; }
+
+  /* FOOTER */
+  footer { background: var(--dark); padding: 52px 60px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+  .footer-logo { font-family: 'Cormorant Garamond',serif; font-size: 20px; font-weight: 300; letter-spacing: .06em; color: var(--white); text-decoration: none; }
+  .footer-copy { font-size: 12px; color: var(--mid); letter-spacing: .06em; }
+  .footer-copy span { color: var(--accent); }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s,transform .8s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* KEYFRAMES */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{transform:translateY(110%)} to{transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  @keyframes scrollAnim { 0%{left:-100%} 100%{left:100%} }
+  @keyframes floatRing { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-20px) rotate(5deg)} }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 28px; } nav.scrolled { padding: 14px 28px; }
+    .nav-links, .nav-cta { display: none; }
+    .hero, .section, .process-section, .why-section, .contact-section, .pricing-section { padding: 80px 28px; }
+    .hero { padding-top: 110px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 400px; }
+    .pricing-card.featured { transform: none; } .pricing-card.featured:hover { transform: translateY(-4px); }
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .process-steps::before { display: none; }
+    .why-grid, .contact-grid { grid-template-columns: 1fr; gap: 52px; }
+    .why-visual { height: 300px; }
+    .hero-stat-row { position: static; margin-top: 52px; justify-content: flex-start; }
+    .hero-scroll { display: none; }
+    footer { padding: 36px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Cameron Smith</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta"><a href="#contact">Start a Project</a></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="float-ring"></div>
+  <div class="float-ring"></div>
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line2"></div>
+  <div>
+    <div class="hero-badge"><div class="hero-badge-dot"></div>Web Design · Dubai, UAE</div>
+    <h1 class="hero-title">
+      <span class="line"><span>Websites that</span></span>
+      <span class="line"><span>convert <em>visitors</em></span></span>
+      <span class="line"><span>into clients.</span></span>
+    </h1>
+    <p class="hero-sub">Professional, fast &amp; beautifully designed websites built to grow your business — starting at just 100 AED.</p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn-primary"><span>View Pricing</span></a>
+      <a href="#contact" class="btn-ghost">Get a Free Quote <span>→</span></a>
+    </div>
+  </div>
+  <div class="hero-stat-row">
+    <div class="hero-stat"><div class="hero-stat-num">100</div><div class="hero-stat-label">AED from</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">7d</div><div class="hero-stat-label">Avg. delivery</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">∞</div><div class="hero-stat-label">Revisions</div></div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Web Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Mobile Sites <span class="marquee-dot"></span></span>
+    <span class="marquee-item">SEO Optimised <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Fast Delivery <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Dubai Based <span class="marquee-dot"></span></span>
+    <span class="marquee-item">From 100 AED <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Custom Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Business Websites <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Portfolio Sites <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Responsive Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Web Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Mobile Sites <span class="marquee-dot"></span></span>
+    <span class="marquee-item">SEO Optimised <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Fast Delivery <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Dubai Based <span class="marquee-dot"></span></span>
+    <span class="marquee-item">From 100 AED <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Custom Design <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Business Websites <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Portfolio Sites <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Responsive Design <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="section-label reveal">What I Offer</div>
+  <div class="section-title reveal reveal-delay-1">Everything your <em>business</em><br>needs online.</div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="8" width="36" height="26" rx="2"/><line x1="4" y1="16" x2="40" y2="16"/><circle cx="10" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1.5" fill="currentColor" stroke="none"/><line x1="14" y1="38" x2="30" y2="38"/><line x1="22" y1="34" x2="22" y2="38"/></svg>
+      <div class="service-title">Business Websites</div>
+      <div class="service-desc">A polished, professional website that builds trust and turns visitors into paying customers. Fully tailored to your brand and goals.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="16" y="4" width="16" height="28" rx="2"/><line x1="24" y1="28" x2="24" y2="28" stroke-linecap="round" stroke-width="2"/><rect x="6" y="9" width="13" height="19" rx="1.5"/><line x1="12" y1="24" x2="12" y2="24" stroke-linecap="round" stroke-width="2"/></svg>
+      <div class="service-title">Mobile Sites</div>
+      <div class="service-desc">Sleek mobile-focused websites that look stunning on phones. Perfect for businesses whose customers are always on the go.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="22" cy="22" r="16"/><path d="M22 6 C16 12 16 32 22 38"/><path d="M22 6 C28 12 28 32 22 38"/><line x1="6" y1="22" x2="38" y2="22"/><path d="M8 14 C14 18 30 18 36 14"/><path d="M8 30 C14 26 30 26 36 30"/></svg>
+      <div class="service-title">SEO Optimisation</div>
+      <div class="service-desc">Built from the ground up with search engines in mind. Get found on Google when potential clients search your services in Dubai.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">04</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="8" y="8" width="12" height="12" rx="1"/><rect x="24" y="8" width="12" height="12" rx="1"/><rect x="8" y="24" width="12" height="12" rx="1"/><rect x="24" y="24" width="12" height="12" rx="1"/></svg>
+      <div class="service-title">Portfolio Sites</div>
+      <div class="service-desc">Showcase your work beautifully. Whether you're a photographer, designer, or creative — I'll build a site that lets your work speak.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">05</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="22" cy="22" r="14"/><polyline points="22,12 22,22 28,28"/></svg>
+      <div class="service-title">Fast Turnaround</div>
+      <div class="service-desc">Most websites delivered within 5–7 business days. No waiting months — get online fast and start attracting clients immediately.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">06</div>
+      <svg class="service-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 8 L26 16 L36 17.5 L29 24 L30.5 34 L22 30 L13.5 34 L15 24 L8 17.5 L18 16 Z"/></svg>
+      <div class="service-title">Ongoing Support</div>
+      <div class="service-desc">I don't disappear after launch. Ongoing maintenance, updates, and support available — you'll always have someone to call.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING – 3 TIERS -->
+<section class="pricing-section" id="pricing">
+  <div class="pricing-bg-text">PRICING</div>
+  <div class="section-label reveal">Transparent Pricing</div>
+  <div class="section-title reveal reveal-delay-1">Three packages.<br><em>One clear price each.</em></div>
+  <div class="pricing-grid reveal reveal-delay-2">
+
+    <!-- TIER 1 -->
+    <div class="pricing-card">
+      <div class="pricing-badge">·</div>
+      <div class="pricing-plan">Mobile Site</div>
+      <div class="price-tag"><span class="price-currency">AED</span>100</div>
+      <div class="price-unit">One-Time Payment</div>
+      <div class="price-divider"></div>
+      <ul class="pricing-features">
+        <li>Sleek mobile-optimised website</li>
+        <li>Up to 3 pages</li>
+        <li>WhatsApp / contact button</li>
+        <li>Fast load on all devices</li>
+        <li>Basic SEO setup</li>
+        <li>Delivered in 3–5 business days</li>
+        <li>14 days post-launch support</li>
+      </ul>
+      <a href="#contact" class="btn-pricing" onclick="selectPackage('Mobile Site – 100 AED')">Start Here →</a>
+    </div>
+
+    <!-- TIER 2 — FEATURED -->
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-plan">Personal Portfolio</div>
+      <div class="price-tag"><span class="price-currency">AED</span>150</div>
+      <div class="price-unit">One-Time Payment</div>
+      <div class="price-divider"></div>
+      <ul class="pricing-features">
+        <li>Fully custom portfolio design</li>
+        <li>Up to 4 pages</li>
+        <li>Work showcase / gallery section</li>
+        <li>About me &amp; contact page</li>
+        <li>Mobile responsive</li>
+        <li>SEO-ready structure</li>
+        <li>Delivered in 4–6 business days</li>
+        <li>30 days post-launch support</li>
+      </ul>
+      <a href="#contact" class="btn-pricing" onclick="selectPackage('Personal Portfolio – 150 AED')">Start Here →</a>
+    </div>
+
+    <!-- TIER 3 -->
+    <div class="pricing-card">
+      <div class="pricing-badge">·</div>
+      <div class="pricing-plan">Business Website</div>
+      <div class="price-tag"><span class="price-currency">AED</span>250</div>
+      <div class="price-unit">One-Time Payment</div>
+      <div class="price-divider"></div>
+      <ul class="pricing-features">
+        <li>Fully custom business website</li>
+        <li>Up to 5 pages</li>
+        <li>SEO-ready structure &amp; meta setup</li>
+        <li>Contact form integration</li>
+        <li>Mobile responsive across all devices</li>
+        <li>Fast load speed optimised</li>
+        <li>Unlimited revisions during build</li>
+        <li>Delivered in 5–7 business days</li>
+        <li>30 days post-launch support</li>
+      </ul>
+      <a href="#contact" class="btn-pricing" onclick="selectPackage('Business Website – 250 AED')">Start Here →</a>
+    </div>
+
+  </div>
+  <p class="pricing-note reveal">Additional pages, e-commerce &amp; hosting available on request &nbsp;·&nbsp; All prices in AED &nbsp;·&nbsp; No hidden fees</p>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div class="section-label reveal">How It Works</div>
+  <div class="section-title reveal reveal-delay-1">Simple, clear<br><em>process.</em></div>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Discovery</div>
+      <div class="step-desc">We talk about your business, goals, and vision. I gather everything needed to create a site that truly represents you.</div>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-title">Design</div>
+      <div class="step-desc">I craft a unique design tailored to your brand. You review and provide feedback — we refine until it's perfect.</div>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-title">Build</div>
+      <div class="step-desc">Your site is developed with clean code, fast performance, and full mobile optimisation. Built to impress and convert.</div>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div class="step-title">Launch</div>
+      <div class="step-desc">Your site goes live. I handle the technical side — you just share the link and start getting clients.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="why-section">
+  <div class="why-grid">
+    <div class="why-left">
+      <div class="section-label reveal">Why Choose Me</div>
+      <div class="section-title reveal reveal-delay-1">Built to win<br>your <em>customers.</em></div>
+      <p class="why-text reveal reveal-delay-2">I'm not just building websites — I'm building tools that grow your business. Every design decision is made with your customers in mind, from the first click to the final conversion.</p>
+      <div class="why-highlights reveal reveal-delay-3">
+        <div class="highlight-item">
+          <div class="highlight-num">01</div>
+          <div class="highlight-text"><strong>Dubai-Based &amp; Available</strong><p>Local service you can trust. Fast communication, same time zone, easy to reach.</p></div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">02</div>
+          <div class="highlight-text"><strong>Unbeatable Value</strong><p>From 100 AED for a fully custom site. Quality that rivals agencies charging 10× more.</p></div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">03</div>
+          <div class="highlight-text"><strong>Real Results</strong><p>Designed to convert — fast loading, clear messaging, and calls-to-action that work.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual reveal reveal-delay-2">
+      <div class="why-card-main">
+        <div>
+          <div class="why-card-main-num">100–250 AED</div>
+          <div class="why-card-main-text">Flat rate · No hidden fees</div>
+        </div>
+      </div>
+      <div class="why-card-accent">
+        <div class="why-card-accent-text">Fully custom &amp; built for your business</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="section-label reveal">Get in Touch</div>
+      <div class="section-title reveal reveal-delay-1">Let's build something <em>great.</em></div>
+      <div class="contact-detail reveal reveal-delay-2">
+        <div class="contact-item">
+          <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+          <div><div class="contact-item-label">Email</div><a href="mailto:cameron.01090@gmail.com" class="contact-item-value">cameron.01090@gmail.com</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+          <div><div class="contact-item-label">Phone / WhatsApp</div><a href="tel:+971553915908" class="contact-item-value">+971 055 391 5908</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+          <div><div class="contact-item-label">Location</div><span class="contact-item-value">Dubai, United Arab Emirates</span></div>
+        </div>
+      </div>
+      <div class="location-badge reveal reveal-delay-3"><div class="location-dot"></div>Available for projects across the UAE</div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div id="form-area">
+        <div class="form-error" id="form-error"></div>
+        <div class="form-group">
+          <label>Your Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Mohammed Al Rashid">
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="f-email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="f-phone" placeholder="+971 ...">
+        </div>
+        <div class="form-group">
+          <label>Package of Interest</label>
+          <select id="f-type">
+            <option value="">Select a package...</option>
+            <option value="Mobile Site – 100 AED">Mobile Site – 100 AED</option>
+            <option value="Personal Portfolio – 150 AED">Personal Portfolio – 150 AED</option>
+            <option value="Business Website – 250 AED">Business Website – 250 AED</option>
+            <option value="Not sure yet – need advice">Not sure yet – need advice</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tell me about your project</label>
+          <textarea id="f-msg" placeholder="Briefly describe your business and what you need..."></textarea>
+        </div>
+        <button class="form-submit" id="submit-btn" onclick="submitForm()">
+          <span id="submit-label">Send Message →</span>
+        </button>
+      </div>
+      <div class="form-success" id="form-success">
+        <div class="form-success-icon">✓</div>
+        <h3>Message Sent!</h3>
+        <p>Thank you — I'll get back to you within 24 hours.<br>Or WhatsApp me directly at <strong>+971 055 391 5908</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Cameron Smith</a>
+  <div class="footer-copy">© 2025 Cameron Smith · Web Design Dubai · Prices from <span>100 AED</span></div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  EMAILJS SETUP — 3 SIMPLE STEPS TO ACTIVATE
+//  1. Sign up free at https://www.emailjs.com
+//  2. Add Gmail service → note your SERVICE ID
+//  3. Create template with variables:
+//       {{from_name}} {{from_email}} {{phone}} {{package}} {{message}}
+//     Set "To Email" = cameron.01090@gmail.com
+//     Note your TEMPLATE ID & PUBLIC KEY
+//  4. Paste the three IDs below and you're live!
+// ════════════════════════════════════════════════════════
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';    // ← paste here
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';    // ← paste here
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';   // ← paste here
+
+emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+// ── Pre-select package when clicking a pricing CTA ────
+function selectPackage(pkg) {
+  setTimeout(() => {
+    const sel = document.getElementById('f-type');
+    if (sel) sel.value = pkg;
+    document.getElementById('f-name').focus();
+  }, 700);
+}
+
+// ── Form submit ────────────────────────────────────────
+async function submitForm() {
+  const name    = document.getElementById('f-name').value.trim();
+  const email   = document.getElementById('f-email').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  const pkg     = document.getElementById('f-type').value;
+  const message = document.getElementById('f-msg').value.trim();
+  const errBox  = document.getElementById('form-error');
+  const btn     = document.getElementById('submit-btn');
+  const label   = document.getElementById('submit-label');
+
+  errBox.style.display = 'none';
+
+  if (!name)  { showErr('Please enter your name.'); return; }
+  if (!email || !email.includes('@')) { showErr('Please enter a valid email address.'); return; }
+
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span>Sending…';
+
+  const params = {
+    from_name:  name,
+    from_email: email,
+    phone:      phone   || 'Not provided',
+    package:    pkg     || 'Not specified',
+    message:    message || '(no message)'
+  };
+
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
+    document.getElementById('form-area').style.display    = 'none';
+    document.getElementById('form-success').style.display = 'block';
+  } catch (err) {
+    console.error('EmailJS:', err);
+    // Graceful fallback — open mail client pre-filled
+    const body = `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}\nPackage: ${pkg || 'N/A'}\n\n${message}`;
+    window.location.href = `mailto:cameron.01090@gmail.com?subject=Website Enquiry – ${encodeURIComponent(pkg || 'General')}&body=${encodeURIComponent(body)}`;
+    showErr('Auto-send unavailable — your email app has opened as a fallback. Or email cameron.01090@gmail.com directly.');
+    btn.disabled = false;
+    label.innerHTML = 'Send Message →';
+  }
+}
+
+function showErr(msg) {
+  const e = document.getElementById('form-error');
+  e.textContent = msg;
+  e.style.display = 'block';
+  e.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Custom cursor ──────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function tick(){ cursor.style.left=mx+'px'; cursor.style.top=my+'px'; rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(tick); })();
+
+// ── Scroll nav ─────────────────────────────────────────
+window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY>40));
+
+// ── Reveal on scroll ───────────────────────────────────
+new IntersectionObserver(
+  es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }),
+  { threshold: 0.1 }
+).observe && document.querySelectorAll('.reveal').forEach(r =>
+  new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 }).observe(r)
+);
+
+// ── 3D card tilt ───────────────────────────────────────
+document.querySelectorAll('.service-card, .pricing-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX-r.left)/r.width-.5)*10;
+    const y = ((e.clientY-r.top)/r.height-.5)*10;
+    card.style.transform = `perspective(900px) rotateX(${-y}deg) rotateY(${x}deg)` + (card.classList.contains('featured') ? ' scale(1.04)' : '');
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = card.classList.contains('featured') ? 'scale(1.04)' : '';
+  });
+});
+</script>
+</body>
+</html>
